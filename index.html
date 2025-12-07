@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sophie Curutchet – Questionnaire Santé</title>
+
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #fdf0f5;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+header {
+    background: linear-gradient(135deg, #f9d6e0, #fbe7f7);
+    padding: 25px;
+    text-align: center;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+h1 { margin: 0; color: #5a3e4f; font-size: 28px; font-weight: 700; }
+.container { width: 90%; max-width: 750px; margin: 20px auto; }
+.card { background: white; padding: 20px; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 20px; }
+h2 { color: #5a3e4f; }
+.category-title { font-size: 22px; margin-bottom: 10px; color: #5a3e4f; font-weight: 600; }
+.question { padding: 12px; margin: 12px 0; background: #fff0f6; border-radius: 12px; border: 1px solid #f3d6e3; }
+.responses { display: flex; justify-content: space-between; margin-top: 10px; }
+.responses label { flex: 1; text-align: center; padding: 6px; border-radius: 10px; background: #fce9f2; margin: 0 4px; cursor: pointer; font-size: 13px; }
+input[type="radio"] { display: none; }
+input[type="radio"]:checked + label { background: #f7cce0; font-weight: bold; color: #5a3e4f; }
+.btn { width: 100%; padding: 15px; background: #f4c1d1; color: #5a3e4f; border: none; border-radius: 14px; margin-top: 20px; font-size: 17px; cursor: pointer; transition: 0.3s; }
+.btn:hover { background: #eaa9c2; }
+.scoreBox { padding: 15px; border-radius: 12px; margin: 10px 0; color: white; font-weight: 600; }
+.green { background: #d49bc4; }
+.orange { background: #e7a1b9; }
+.red { background: #d46a89; }
+.triggerList { font-size: 14px; margin-top: 5px; color: #3b3b3b; }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Sophie Curutchet – Chiropratique & Hypnose</h1>
+</header>
+
+<div class="container">
+
+<div class="card">
+    <h2>Informations patient</h2>
+    <label>Prénom :</label>
+    <input id="prenom" type="text">
+    <label>Nom :</label>
+    <input id="nom" type="text">
+</div>
+
+<form id="formulaire"></form>
+
+<button class="btn" type="button" onclick="calculateResults()">Obtenir mes résultats</button>
+<button class="btn" type="button" onclick="window.print()">Imprimer / PDF</button>
+
+<div id="results" class="card"></div>
+
+</div>
+
+<script>
+// ------------------- Symptômes -------------------
+const categories = {
+    "Mental 🧠":["Difficulté à se concentrer","Baisse de motivation","Sensation d’être débordé","Pensées envahissantes"],
+    "Système Nerveux ⚡":["Sursauts faciles","Peur d’être seul","Difficulté à se sentir en sécurité","Hypervigilance","Sensation d’être sur les nerfs"],
+    "Digestif 🍃":["Ballonnements","Digestion lente","Inconfort après les repas","Difficulté à digérer le gras"],
+    "Hormonal 🌸":["Sautes d’humeur","Règles douloureuses","Acné cyclique","Sensibilité avant règles"],
+    "Sommeil 😴":["Réveils nocturnes","Sommeil agité","Cauchemars"],
+    "Émotionnel 💗":["Coups de blues","Irritabilité","Stress léger","Stress régulier"],
+    "Physique 💪":["Maux de tête","Vertiges","Tachycardie","Fatigue au réveil","Envies de sucre"],
+    // Hygiène de vie comme catégories
+    "Hydratation 💧":["<1 L/jour","1–1,5 L/jour","1,5–2 L/jour",">2 L/jour"],
+    "Activité physique 🏃":["<1 h/semaine","1–2 h/semaine","3–4 h/semaine",">4 h/semaine"],
+    "Tabac 🚬":["Fumeur régulier","Fumeur occasionnel","Non-fumeur"],
+    "Alcool 🍷":["Consommation régulière / forte","Consommation modérée / week-end","Rare / occasionnel"],
+    "Café / Thé ☕":["Consommation quotidienne forte","Consommation modérée","Rare / occasionnel"]
+};
+const significantSymptoms = {
+    "Mental 🧠":["Pensées envahissantes"],
+    "Système Nerveux ⚡":["Peur d’être seul","Difficulté à se sentir en sécurité","Hypervigilance","Sensation d’être sur les nerfs"],
+    "Digestif 🍃":["Difficulté à digérer le gras"],
+    "Sommeil 😴":["Cauchemars"],
+    "Émotionnel 💗":["Stress régulier"],
+    "Physique 💪":["Vertiges","Tachycardie"]
+};
+
+// Génération formulaire
+const form=document.getElementById("formulaire");
+Object.entries(categories).forEach(([cat,questions],catIndex)=>{
+    let html=`<div class="card"><div class="category-title">${cat}</div>`;
+    questions.forEach((q,i)=>{
+        html+=`
+        <div class="question">
+            ${q}
+            <div class="responses">
+                ${cat.includes("Hydratation") || cat.includes("Activité") || cat.includes("Tabac") || cat.includes("Alcool") || cat.includes("Café") ? `
+                    <input type="radio" id="${catIndex}_${i}_0" name="${catIndex}_${i}" value="0">
+                    <label for="${catIndex}_${i}_0">${q}</label>
+                `:`
+                    <input type="radio" id="${catIndex}_${i}_0" name="${catIndex}_${i}" value="0">
+                    <label for="${catIndex}_${i}_0">Rare / jamais</label>
+                    <input type="radio" id="${catIndex}_${i}_1" name="${catIndex}_${i}" value="1">
+                    <label for="${catIndex}_${i}_1">1–3 fois / mois</label>
+                    <input type="radio" id="${catIndex}_${i}_2" name="${catIndex}_${i}" value="2">
+                    <label for="${catIndex}_${i}_2">1+ fois / semaine</label>
+                `}
+            </div>
+        </div>`;
+    });
+    html+=`</div>`;
+    form.innerHTML+=html;
+});
+
+// ------------------- Calcul -------------------
+function calculateCategoryResult(cat, selectedValues, questions){
+    let minorFreq=[], minorMonthly=[], significantFreq=[], significantMonthly=[], triggers=[];
+    if(["Hydratation 💧","Activité physique 🏃","Tabac 🚬","Alcool 🍷","Café / Thé ☕"].includes(cat)){
+        let value=Math.max(...selectedValues);
+        let color="green";
+        if(cat=="Hydratation 💧"){ color=value<=1?"red":value==2?"orange":"green"; }
+        if(cat=="Activité physique 🏃"){ color=value<=1?"red":value==2?"orange":"green"; }
+        if(cat=="Tabac 🚬"){ color=value==0?"red":value==1?"orange":"green"; }
+        if(cat=="Alcool 🍷"){ color=value==0?"red":value==1?"orange":"green"; }
+        if(cat=="Café / Thé ☕"){ color=value==0?"red":value==1?"orange":"green"; }
+        triggers=[questions[value]];
+        return {color,triggers};
+    } else {
+        questions.forEach((q,i)=>{
+            const val=selectedValues[i];
+            const isSignificant=significantSymptoms[cat]?.includes(q);
+            if(isSignificant){
+                if(val===1) significantMonthly.push(q);
+                if(val===2){ significantFreq.push(q); triggers.push(q); }
+            } else {
+                if(val===1) minorMonthly.push(q);
+                if(val===2){ minorFreq.push(q); triggers.push(q); }
+            }
+        });
+
+        let color="green";
+
+        switch(cat){
+            case "Mental 🧠":
+                if(minorFreq.length>=2 || significantFreq.length>=1) color="red";
+                else if(minorFreq.length>=1 || significantMonthly.length>=1) color="orange";
+                break;
+            case "Système Nerveux ⚡":
+                if(significantFreq.length>=1 || significantMonthly.length>=2) color="red";
+                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
+                break;
+            case "Digestif 🍃":
+                if(significantFreq.length>=1) color="red";
+                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
+                break;
+            case "Hormonal 🌸":
+                if(minorFreq.length>=1 && minorMonthly.length>=2) color="orange";
+                else if(minorFreq.length>=1) color="red";
+                break;
+            case "Sommeil 😴":
+                if(significantFreq.length>=1) color="red";
+                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
+                break;
+            case "Émotionnel 💗":
+                if(significantFreq.length>=1) color="red";
+                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
+                break;
+            case "Physique 💪":
+                if(significantFreq.length>=1 || significantMonthly.length>=2) color="red";
+                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
+                break;
+        }
+        return {color,triggers};
+    }
+}
+
+function calculateResults(){
+    const prenom=document.getElementById("prenom").value.trim();
+    const nom=document.getElementById("nom").value.trim();
+    const results=document.getElementById("results");
+    results.innerHTML=`<h2>Résultats pour ${prenom} ${nom}</h2>`;
+
+    let categoryIndex=0;
+    Object.entries(categories).forEach(([cat,questions])=>{
+        const selectedValues=questions.map((q,i)=>{
+            const sel=document.querySelector(`input[name="${categoryIndex}_${i}"]:checked`);
+            return sel?Number(sel.value):0;
+        });
+        const {color,triggers}=calculateCategoryResult(cat, selectedValues, questions);
+        const labels = {green:"État satisfaisant",orange:"Modéré",red:"Attention"};
+        results.innerHTML+=`
+            <div class="scoreBox ${color}">
+                ${cat} : ${labels[color]}<br>
+                <small>${triggers.length>0 ? "Déclencheurs: "+triggers.join(", ") : ""}</small>
+            </div>`;
+        categoryIndex++;
+    });
+}
+</script>
+
+</body>
+</html>
