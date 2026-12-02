@@ -3,206 +3,558 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sophie Curutchet – Questionnaire Santé</title>
-
+<title>Bilan système nerveux – Sophie Curutchet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: #fdf0f5;
-    color: #333;
-    margin: 0;
-    padding: 0;
+/* VOICE  : doux, rassurant, clair – un bilan qu'on montre au patient
+   IDEA   : un carnet de progression façon jeu (batterie à recharger, hexagone à remplir)
+   PICTURE: batterie vitalité + hexagone de l'équilibre + accélérateur / frein
+   COLOUR : rose poudré et vert d'eau du cabinet, vert sauge profond en accent
+   TYPE / LAYOUT : Quicksand + Nunito Sans ; une colonne calme, résultats en grille */
+:root{--bg:#f7f4f6;--card:#fff;--ink:#2f3a36;--soft:#6b7772;--sage:#6c7b76;--sage-d:#3d524b;--mint:#d9e8e3;--mint2:#c2d9d0;--rose:#f3dfe7;--rose-d:#c27c98;--line:#ebe6ec;--ok:#4fa36f;--mid:#e0a347;--bad:#d06464;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Quicksand,"Nunito Sans",sans-serif;color:var(--sage-d);line-height:1.15;margin:0}
+header.top{background:linear-gradient(135deg,var(--rose),var(--mint));padding:28px max(5vw,16px) 22px}
+header.top h1{font-size:clamp(22px,4vw,32px)}
+header.top p{margin:4px 0 0;color:var(--sage);font-weight:600}
+nav.steps{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:10px max(5vw,16px);overflow-x:auto;align-items:center}
+nav.steps a{flex:none;text-decoration:none;color:var(--sage-d);padding:8px 14px;border-radius:999px;background:var(--bg);font-weight:700;font-size:14px}
+nav.steps a:hover{background:var(--mint)}
+.prog{margin-left:auto;flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft);font-weight:700}
+.prog .bar{width:110px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+main{max-width:980px;margin:0 auto;padding:12px 16px 60px}
+.card{background:var(--card);border-radius:20px;padding:clamp(16px,3vw,26px);box-shadow:0 4px 22px rgba(60,40,70,.06);margin-bottom:18px}
+.card h2{font-size:22px;margin-bottom:8px}
+.sec-title{display:flex;align-items:center;gap:10px;margin:30px 0 12px}
+.sec-title span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sage-d);color:#fff;display:grid;place-items:center;font-weight:800}
+.sec-title h2{font-size:clamp(20px,3vw,26px)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.full{grid-column:1/-1}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--soft);margin-bottom:4px}
+input[type=text],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #dcd5de;border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid #8fc1ad;outline-offset:2px}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--mint);color:var(--sage-d);font-weight:800;font-size:14px}
+.note{font-size:14px;color:var(--soft)}
+.axis-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.axis-h h3{font-size:21px}
+.axis-d{margin:2px 0 6px}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.opts label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px;border-radius:12px;background:#f3f0f4;cursor:pointer;font-size:13px;line-height:1.2;border:2px solid transparent;transition:.15s}
+.opts label:hover{border-color:var(--mint2)}
+.opts input:focus-visible+label{outline:3px solid #8fc1ad}
+.opts input[value="0"]:checked+label{background:#dcefe2;border-color:#7fc196;font-weight:800}
+.opts input[value="1"]:checked+label{background:#f8efcf;border-color:#e2c464;font-weight:800}
+.opts input[value="2"]:checked+label{background:#fbe0cc;border-color:#e9a06b;font-weight:800}
+.opts input[value="3"]:checked+label{background:#f6d2d2;border-color:#d97878;font-weight:800}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;min-height:44px}
+.switch input{width:22px;height:22px;accent-color:var(--sage-d)}
+.sl{padding:14px 0;border-top:1px solid var(--line)}.sl:first-child{border-top:0}
+.sl-h{display:flex;align-items:center;gap:10px}
+.sl-h b{flex:1;font-size:17px}
+.face{font-size:28px;width:40px;text-align:center}
+.sl-v{font:800 20px Quicksand,sans-serif;color:var(--sage-d);min-width:56px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--sage-d);height:34px}
+.sl-e{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--soft)}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:11px 16px;min-height:46px;cursor:pointer;background:var(--mint);color:var(--sage-d);transition:.15s}
+.btn:hover{background:var(--mint2)}
+.btn.main{width:100%;font-size:18px;background:var(--sage-d);color:#fff;padding:16px}
+.btn.main:hover{background:#2e4039}
+.btn.ghost{background:#fff;border:1px solid #d8d0da}
+.btn.danger{background:#f6dede;color:#8a3434}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.msg{margin-top:10px;font-size:15px;color:var(--sage-d);font-weight:700;min-height:22px}
+#res{display:none}#res.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:22px;align-items:center}
+.bat{width:100%;max-width:250px;display:block;margin:auto}
+.bfill{transform-box:fill-box;transform-origin:bottom;animation:grow 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes grow{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.bfill{animation:none}html{scroll-behavior:auto}}
+.big{font:700 clamp(56px,10vw,86px)/1 Quicksand,sans-serif;color:var(--sage-d)}
+.big small{font-size:.34em;color:var(--soft)}
+.lvl{font:700 23px Quicksand,sans-serif;margin:8px 0 2px}
+.xp{height:16px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.xp i{display:block;height:100%;border-radius:99px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--bg);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font:700 22px Quicksand,sans-serif;color:var(--sage-d);white-space:nowrap}
+.kpi span{font-size:13px;color:var(--soft);line-height:1.3;display:block}
+.margin{background:var(--rose);border-radius:16px;padding:12px 16px;margin-top:12px;font-weight:700}
+.radar{width:100%;max-width:540px;display:block;margin:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:14px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:24px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.m{display:grid;grid-template-columns:170px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:9px 0}
+.m span{font-weight:700;font-size:15px}
+.m .t{height:14px;border-radius:99px;background:var(--line);position:relative;overflow:hidden}
+.m .t i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.m .t u{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+.m b{text-align:right;white-space:nowrap}
+.prof{border-radius:16px;padding:14px 16px;color:#fff;margin:6px 0 12px}
+.prof h3{color:#fff;font-size:20px;margin-bottom:4px}
+.prof p{margin:0;font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cols>.card{margin-bottom:0}
+.cols+.card,.cols+.cols{margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--soft);font-weight:800}
+.scroll{overflow-x:auto}
+.d{font-weight:800;white-space:nowrap}.d.up{color:var(--ok)}.d.dn{color:var(--bad)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.badge{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#fff6dc,#fde6ee);border:1px solid #f0dcb2;border-radius:16px;padding:12px 14px}
+.badge em{font-style:normal;font-size:30px}
+.badge b{display:block;color:var(--sage-d)}
+.badge span{font-size:13px;color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.tag{padding:5px 10px;border-radius:10px;font-size:14px;font-weight:600}
+.tag.t3{background:#f6d2d2}.tag.t2{background:#fbe0cc}
+textarea#sum{min-height:280px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fbfafb}
+.evo{width:100%;display:block}
+.hist{display:grid;gap:8px}
+.hi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;background:var(--bg);border-radius:14px}
+.hi b{color:var(--sage-d)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.cols>.card{margin-bottom:0}}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.opts{grid-template-columns:1fr 1fr}.m{grid-template-columns:110px minmax(0,1fr) 54px}.kpi b{font-size:18px}.kpis{gap:6px}table{font-size:13px}th,td{padding:7px 4px}.prog .bar{width:50px}}
+@media print{
+ body{background:#fff;font-size:13px}nav.steps,.no-print{display:none!important}
+ header.top{padding:14px 20px}main{padding:0}
+ #res{display:block}.card{box-shadow:none;border:1px solid #e5e0e7;break-inside:avoid;padding:14px}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.bfill{animation:none}
+ .cols{grid-template-columns:1fr 1fr}.hero{grid-template-columns:220px 1fr}
 }
-header {
-    background: linear-gradient(135deg, #f9d6e0, #fbe7f7);
-    padding: 25px;
-    text-align: center;
-    border-bottom-left-radius: 20px;
-    border-bottom-right-radius: 20px;
-}
-h1 { margin: 0; color: #5a3e4f; font-size: 28px; font-weight: 700; }
-.container { width: 90%; max-width: 750px; margin: 20px auto; }
-.card { background: white; padding: 20px; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 20px; }
-h2 { color: #5a3e4f; }
-.category-title { font-size: 22px; margin-bottom: 10px; color: #5a3e4f; font-weight: 600; }
-.question { padding: 12px; margin: 12px 0; background: #fff0f6; border-radius: 12px; border: 1px solid #f3d6e3; }
-.responses { display: flex; justify-content: space-between; margin-top: 10px; }
-.responses label { flex: 1; text-align: center; padding: 6px; border-radius: 10px; background: #fce9f2; margin: 0 4px; cursor: pointer; font-size: 13px; }
-input[type="radio"] { display: none; }
-input[type="radio"]:checked + label { background: #f7cce0; font-weight: bold; color: #5a3e4f; }
-.btn { width: 100%; padding: 15px; background: #f4c1d1; color: #5a3e4f; border: none; border-radius: 14px; margin-top: 20px; font-size: 17px; cursor: pointer; transition: 0.3s; }
-.btn:hover { background: #eaa9c2; }
-.scoreBox { padding: 15px; border-radius: 12px; margin: 10px 0; color: white; font-weight: 600; }
-.green { background: #d49bc4; }
-.orange { background: #e7a1b9; }
-.red { background: #d46a89; }
-.triggerList { font-size: 14px; margin-top: 5px; color: #3b3b3b; }
 </style>
 </head>
-
 <body>
-
-<header>
-    <h1>Sophie Curutchet – Chiropratique & Hypnose</h1>
+<header class="top">
+ <h1>Sophie Curutchet – Chiropratique &amp; Hypnose</h1>
+ <p>Bilan du système nerveux · 1ère visite et suivis</p>
 </header>
+<nav class="steps no-print" aria-label="Étapes">
+ <a href="#s-patient">1. Patient</a><a href="#s-quest">2. Questionnaire</a><a href="#s-ress">3. Ressentis</a><a href="#res">4. Résultats</a><a href="#s-hist">Historique</a>
+ <div class="prog" aria-live="polite"><span id="progT">0/34</span><div class="bar"><i id="progB"></i></div></div>
+</nav>
+<main>
+<div id="warn" class="card note no-print" hidden></div>
 
-<div class="container">
+<section id="s-patient" class="no-print">
+ <div class="sec-title"><span>1</span><h2>Patient</h2></div>
+ <div class="card">
+  <div class="grid2">
+   <div class="full"><label class="f" for="psel">Fiche patient</label><select id="psel"></select></div>
+   <div><label class="f" for="prenom">Prénom</label><input id="prenom" type="text" autocomplete="off"></div>
+   <div><label class="f" for="nom">Nom</label><input id="nom" type="text" autocomplete="off"></div>
+   <div><label class="f" for="naiss">Date de naissance (facultatif)</label><input id="naiss" type="date"></div>
+   <div><label class="f" for="dseance">Date de la séance</label><input id="dseance" type="date"></div>
+   <div class="full"><label class="f" for="notes">Motif / notes de la séance (praticien)</label><textarea id="notes" placeholder="Ex. : accident de voiture en 2023, cervicalgies, anxiété, troubles du sommeil…"></textarea></div>
+  </div>
+  <p style="margin:14px 0 0">Type de séance : <span class="pill" id="stype">1ère visite</span></p>
+ </div>
+</section>
 
-<div class="card">
-    <h2>Informations patient</h2>
-    <label>Prénom :</label>
-    <input id="prenom" type="text">
-    <label>Nom :</label>
-    <input id="nom" type="text">
-</div>
+<section id="s-quest" class="no-print">
+ <div class="sec-title"><span>2</span><h2>Questionnaire : à quelle fréquence ?</h2></div>
+ <p class="note">Pensez aux 4 dernières semaines. Il n’y a pas de bonne ou de mauvaise réponse : répondez spontanément.</p>
+ <div id="qwrap"></div>
+</section>
 
-<form id="formulaire"></form>
+<section id="s-ress" class="no-print">
+ <div class="sec-title"><span>3</span><h2>Vos ressentis aujourd’hui, de 0 à 10</h2></div>
+ <p class="note">Déplacez chaque curseur. 0 = le plus difficile, 10 = le mieux possible.</p>
+ <div class="card" id="rwrap"></div>
+ <button class="btn main" id="go">Obtenir mes résultats</button>
+ <div class="msg" id="gomsg" role="status"></div>
+</section>
 
-<button class="btn" type="button" onclick="calculateResults()">Obtenir mes résultats</button>
-<button class="btn" type="button" onclick="window.print()">Imprimer / PDF</button>
+<section id="res"></section>
 
-<div id="results" class="card"></div>
-
-</div>
+<section id="s-hist" class="no-print">
+ <div class="sec-title"><span>★</span><h2>Historique &amp; fiches patients</h2></div>
+ <div class="card"><div id="hist"></div></div>
+ <div class="card">
+  <h2>Sauvegarde</h2>
+  <p class="note">Les fiches sont enregistrées uniquement dans ce navigateur, sur cet ordinateur (rien n’est envoyé sur internet). Faites une sauvegarde régulière pour ne rien perdre et pour retrouver vos patients sur un autre appareil.</p>
+  <div class="row">
+   <button class="btn" id="bkAll">Sauvegarder tous les patients (.json)</button>
+   <label class="btn ghost" style="display:inline-flex;align-items:center">Importer une sauvegarde<input type="file" id="imp" accept=".json,application/json" hidden></label>
+  </div>
+  <div class="msg" id="bkmsg" role="status"></div>
+ </div>
+</section>
+</main>
 
 <script>
-// ------------------- Symptômes -------------------
-const categories = {
-    "Mental 🧠":["Difficulté à se concentrer","Baisse de motivation","Sensation d’être débordé","Pensées envahissantes"],
-    "Système Nerveux ⚡":["Sursauts faciles","Peur d’être seul","Difficulté à se sentir en sécurité","Hypervigilance","Sensation d’être sur les nerfs"],
-    "Digestif 🍃":["Ballonnements","Digestion lente","Inconfort après les repas","Difficulté à digérer le gras"],
-    "Hormonal 🌸":["Sautes d’humeur","Règles douloureuses","Acné cyclique","Sensibilité avant règles"],
-    "Sommeil 😴":["Réveils nocturnes","Sommeil agité","Cauchemars"],
-    "Émotionnel 💗":["Coups de blues","Irritabilité","Stress léger","Stress régulier"],
-    "Physique 💪":["Maux de tête","Vertiges","Tachycardie","Fatigue au réveil","Envies de sucre"],
-    // Hygiène de vie comme catégories
-    "Hydratation 💧":["<1 L/jour","1–1,5 L/jour","1,5–2 L/jour",">2 L/jour"],
-    "Activité physique 🏃":["<1 h/semaine","1–2 h/semaine","3–4 h/semaine",">4 h/semaine"],
-    "Tabac 🚬":["Fumeur régulier","Fumeur occasionnel","Non-fumeur"],
-    "Alcool 🍷":["Consommation régulière / forte","Consommation modérée / week-end","Rare / occasionnel"],
-    "Café / Thé ☕":["Consommation quotidienne forte","Consommation modérée","Rare / occasionnel"]
-};
-const significantSymptoms = {
-    "Mental 🧠":["Pensées envahissantes"],
-    "Système Nerveux ⚡":["Peur d’être seul","Difficulté à se sentir en sécurité","Hypervigilance","Sensation d’être sur les nerfs"],
-    "Digestif 🍃":["Difficulté à digérer le gras"],
-    "Sommeil 😴":["Cauchemars"],
-    "Émotionnel 💗":["Stress régulier"],
-    "Physique 💪":["Vertiges","Tachycardie"]
-};
+{
+/* ---------- QUESTIONS : 6 axes de l'hexagone ---------- */
+/* tag 'h' = signe d'alerte (accélérateur), 'p' = signe de repli / épuisement (frein) */
+const AXES=[
+ {k:'sn',n:'Système nerveux',s:'Système nerveux',ic:'⚡',w:1.5,d:'Alerte, sécurité intérieure, sensibilité',q:[
+  ['sn1','Sursauts faciles','h'],['sn2','Hypervigilance, toujours sur le qui-vive','h'],['sn3','Sensation d’être sur les nerfs','h'],
+  ['sn4','Difficulté à se sentir en sécurité','h'],['sn5','Peur d’être seul(e)','h'],
+  ['sn6','Hypersensibilité au bruit, à la lumière ou au toucher','h'],['sn7','Sensation d’être déconnecté(e) de son corps, « dans le brouillard »','p']]},
+ {k:'me',n:'Mental',s:'Mental',ic:'🧠',w:1,d:'Concentration, pensées, motivation',q:[
+  ['me1','Difficulté à se concentrer',''],['me2','Pensées envahissantes, ruminations','h'],['me3','Baisse de motivation','p'],['me4','Sensation d’être débordé(e)','h']]},
+ {k:'em',n:'Émotionnel',s:'Émotionnel',ic:'💗',w:1,d:'Humeur, stress, relation aux autres',q:[
+  ['em1','Coups de blues','p'],['em2','Stress régulier','h'],['em3','Irritabilité','h'],['em4','Sautes d’humeur',''],['em5','Envie de s’isoler, de se replier sur soi','p']]},
+ {k:'so',n:'Sommeil',s:'Sommeil',ic:'😴',w:1,d:'Endormissement, nuits, récupération',q:[
+  ['so1','Difficulté à s’endormir','h'],['so2','Réveils nocturnes','h'],['so3','Cauchemars','h'],['so4','Sommeil agité','h'],['so5','Fatigue au réveil','p']]},
+ {k:'di',n:'Digestif',s:'Digestif',ic:'🍃',w:1,d:'Ventre, digestion, envies',q:[
+  ['di1','Ballonnements',''],['di2','Digestion lente','p'],['di3','Inconfort après les repas',''],['di4','Difficulté à digérer le gras',''],
+  ['di5','Envies de sucre',''],['di6','Nœud au ventre ou gorge serrée','h']]},
+ {k:'co',n:'Corps',s:'Corps',ic:'💪',w:1,d:'Tensions, douleurs, signaux physiques',q:[
+  ['co1','Maux de tête',''],['co2','Vertiges',''],['co3','Tachycardie, palpitations','h'],['co4','Tensions musculaires (nuque, épaules, dos)','h'],
+  ['co5','Mâchoire serrée, grincement de dents','h'],['co6','Respiration courte ou bloquée','h'],['co7','Coups de fatigue dans la journée','p']]}
+];
+const HORMO={n:'Cycle hormonal',q:[['ho1','Règles douloureuses'],['ho2','Acné cyclique'],['ho3','Sensibilité importante avant les règles'],['ho4','Cycle irrégulier']]};
+const FREQ=['Jamais / rare','1 à 3 fois / mois','1 à 3 fois / semaine','Presque tous les jours'];
+const RESS=[['en','Mon énergie','épuisé(e)','pleine forme','Énergie'],['ca','Mon calme intérieur, ma sécurité','en alerte','serein(e)','Calme'],
+ ['sl','La qualité de mon sommeil','très mauvaise','réparateur','Sommeil'],['mo','Mon moral','au plus bas','excellent','Moral'],
+ ['cp','Mon confort physique','douleurs fortes','aucune douleur','Confort physique'],['gl','Globalement, je me sens…','très mal','très bien','Global']];
+const LEVELS=[[0,'Batterie à plat','#d06464'],[30,'Mode économie','#de8656'],[50,'En recharge','#e0a347'],[65,'Bonne charge','#9fbf55'],[80,'Belle énergie','#62ad78'],[90,'Pleine forme','#3a9466']];
+const FACES=['😫','😣','😟','😕','😐','🙂','😊','😄'];
+const TOTALQ=AXES.reduce((n,a)=>n+a.q.length,0);
+const KEY='scBilanNS_v2';
 
-// Génération formulaire
-const form=document.getElementById("formulaire");
-Object.entries(categories).forEach(([cat,questions],catIndex)=>{
-    let html=`<div class="card"><div class="category-title">${cat}</div>`;
-    questions.forEach((q,i)=>{
-        html+=`
-        <div class="question">
-            ${q}
-            <div class="responses">
-                ${cat.includes("Hydratation") || cat.includes("Activité") || cat.includes("Tabac") || cat.includes("Alcool") || cat.includes("Café") ? `
-                    <input type="radio" id="${catIndex}_${i}_0" name="${catIndex}_${i}" value="0">
-                    <label for="${catIndex}_${i}_0">${q}</label>
-                `:`
-                    <input type="radio" id="${catIndex}_${i}_0" name="${catIndex}_${i}" value="0">
-                    <label for="${catIndex}_${i}_0">Rare / jamais</label>
-                    <input type="radio" id="${catIndex}_${i}_1" name="${catIndex}_${i}" value="1">
-                    <label for="${catIndex}_${i}_1">1–3 fois / mois</label>
-                    <input type="radio" id="${catIndex}_${i}_2" name="${catIndex}_${i}" value="2">
-                    <label for="${catIndex}_${i}_2">1+ fois / semaine</label>
-                `}
-            </div>
-        </div>`;
-    });
-    html+=`</div>`;
-    form.innerHTML+=html;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fmt=d=>d?d.split('-').reverse().join('/'):'';
+const fr=n=>String(n).replace('.',',');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+const typeLabel=i=>i===0?'1ère visite':'Suivi n°'+i;
+const stCol=v=>v==null?'#b9b1bd':v>=75?'#4fa36f':v>=50?'#e0a347':'#d06464';
+const stTxt=v=>v==null?'–':v>=75?'Équilibré':v>=50?'Tension modérée':'En surcharge';
+const level=v=>{let i=0;LEVELS.forEach((l,j)=>{if(v>=l[0])i=j});return i};
+const sgn=n=>n>0?'+'+n:String(n);
+const dH=n=>n==null?'<span class="d">–</span>':`<span class="d ${n>0?'up':n<0?'dn':''}">${n>0?'▲ +'+n:n<0?'▼ '+n:'='}</span>`;
+
+/* ---------- STOCKAGE LOCAL ---------- */
+let DB={patients:{}},STORE=true;
+try{const raw=localStorage.getItem(KEY);if(raw){DB=JSON.parse(raw);if(!DB||!DB.patients)DB={patients:{}}}}catch(e){STORE=false}
+function warn(){const w=$('warn');w.hidden=false;w.textContent='Attention : ce navigateur ne permet pas l’enregistrement des fiches. Exportez la fiche (.json) après chaque séance pour ne rien perdre.'}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){STORE=false;warn();return false}}
+if(!STORE)warn();
+let cur={pid:null,sid:null};
+const sorted=p=>[...p.sessions].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
+
+/* ---------- CONSTRUCTION DU FORMULAIRE ---------- */
+const qHTML=(id,t)=>`<div class="q"><p>${t}</p><div class="opts" role="radiogroup" aria-label="${esc(t)}">${FREQ.map((f,v)=>`<input type="radio" name="${id}" id="${id}_${v}" value="${v}"><label for="${id}_${v}">${f}</label>`).join('')}</div></div>`;
+$('qwrap').innerHTML=AXES.map(a=>`<div class="card"><div class="axis-h"><h3>${a.ic} ${a.n}</h3><span class="note" id="cnt_${a.k}">0/${a.q.length}</span></div><p class="note axis-d">${a.d}</p>${a.q.map(([id,t])=>qHTML(id,t)).join('')}</div>`).join('')
+ +`<div class="card"><div class="axis-h"><h3>🌸 ${HORMO.n}</h3><span class="note">facultatif</span></div><label class="switch"><input type="checkbox" id="hoOn"> Je suis concernée par un cycle menstruel</label><div id="hoQ" hidden>${HORMO.q.map(([id,t])=>qHTML(id,t)).join('')}</div><p class="note">Ce module est analysé à part : il n’entre pas dans le score vitalité, pour que les scores restent comparables d’un patient à l’autre.</p></div>`;
+$('rwrap').innerHTML=RESS.map(([k,t,lo,hi])=>`<div class="sl"><div class="sl-h"><span class="face" id="f_${k}" aria-hidden="true">❔</span><b>${t}</b><span class="sl-v" id="v_${k}">à noter</span></div><input type="range" min="0" max="10" step="1" value="5" id="r_${k}" aria-label="${esc(t)}"><div class="sl-e"><span>0 · ${lo}</span><span>${hi} · 10</span></div></div>`).join('');
+
+function setSlider(k,v){const r=$('r_'+k);if(v==null){r.value=5;r.dataset.t='';$('v_'+k).textContent='à noter';$('f_'+k).textContent='❔';return}
+ r.value=v;r.dataset.t='1';$('v_'+k).textContent=v+'/10';$('f_'+k).textContent=FACES[Math.round(v/10*(FACES.length-1))]}
+RESS.forEach(([k])=>{const r=$('r_'+k);['input','click','keyup'].forEach(ev=>r.addEventListener(ev,()=>setSlider(k,+r.value)))});
+
+function updProg(){let n=0;AXES.forEach(a=>{let c=0;a.q.forEach(([id])=>{if(document.querySelector(`input[name="${id}"]:checked`))c++});n+=c;$('cnt_'+a.k).textContent=c+'/'+a.q.length});
+ $('progT').textContent=n+'/'+TOTALQ;$('progB').style.width=(100*n/TOTALQ)+'%'}
+$('qwrap').addEventListener('change',e=>{if(e.target.id==='hoOn')$('hoQ').hidden=!e.target.checked;updProg()});
+
+function readForm(){const ans={};[...AXES.flatMap(a=>a.q),...HORMO.q].forEach(([id])=>{const c=document.querySelector(`input[name="${id}"]:checked`);if(c)ans[id]=+c.value});
+ const ress={};RESS.forEach(([k])=>{const r=$('r_'+k);if(r.dataset.t)ress[k]=+r.value});return{ans,ress,hormo:$('hoOn').checked}}
+function fillForm(s){document.querySelectorAll('#qwrap input[type=radio]').forEach(i=>i.checked=false);
+ if(s)Object.entries(s.ans||{}).forEach(([id,v])=>{const i=$(id+'_'+v);if(i)i.checked=true});
+ $('hoOn').checked=!!(s&&s.hormo);$('hoQ').hidden=!$('hoOn').checked;
+ RESS.forEach(([k])=>setSlider(k,s&&s.ress&&s.ress[k]!=null?s.ress[k]:null));
+ $('notes').value=s?s.notes||'':'';$('dseance').value=s?s.date:today();updProg()}
+
+/* ---------- ANALYSE ---------- */
+function profile(h,p){
+ if(h<30&&p<30)return{t:'Zone de régulation',d:'Le système nerveux passe de l’action au repos avec souplesse : c’est la zone de confort où le corps récupère et se répare.',c:'#3a9466'};
+ if(h>=30&&p>=30&&Math.abs(h-p)<20)return{t:'Profil mixte : alerte et épuisement',d:'Alternance entre phases d’alerte (accélérateur) et phases d’épuisement ou de repli (frein). Fréquent après un stress prolongé ou un traumatisme.',c:'#a0618f'};
+ if(h>=p)return{t:'Mode alerte (hyperactivation)',d:'L’accélérateur est très sollicité : vigilance, tensions, sommeil léger. Le corps reste « en garde » et peine à relâcher.',c:'#cf6f47'};
+ return{t:'Mode repli (hypoactivation)',d:'Le frein domine : fatigue, baisse d’élan, sensation de déconnexion. Le corps économise son énergie pour se protéger.',c:'#5f80b3'};
+}
+function compute(s){
+ const A=s.ans||{};
+ const axes=AXES.map(a=>{let sum=0,n=0;a.q.forEach(([id])=>{const v=A[id];if(v!=null){sum+=v;n++}});return{k:a.k,n:a.n,s:a.s,w:a.w,score:n?Math.round(100*(1-sum/(3*n))):null,answered:n,total:a.q.length}});
+ let ws=0,wt=0;axes.forEach(a=>{if(a.score!=null){ws+=a.score*a.w;wt+=a.w}});
+ const sym=wt?Math.round(ws/wt):0;
+ const rv=RESS.map(([k])=>s.ress?s.ress[k]:null).filter(v=>v!=null);
+ const ress=rv.length?Math.round(rv.reduce((x,y)=>x+y,0)/rv.length*10)/10:null;
+ const vital=ress==null?sym:Math.round(sym*.7+ress*10*.3);
+ let h=[0,0],p=[0,0];const daily=[],weekly=[];
+ AXES.forEach(a=>a.q.forEach(([id,t,tag])=>{const v=A[id];if(v==null)return;if(tag==='h'){h[0]+=v;h[1]+=3}if(tag==='p'){p[0]+=v;p[1]+=3}if(v===3)daily.push(t);if(v===2)weekly.push(t)}));
+ let ho=null;if(s.hormo){let sum=0,n=0;HORMO.q.forEach(([id,t])=>{const v=A[id];if(v==null)return;sum+=v;n++;if(v===3)daily.push(t);if(v===2)weekly.push(t)});if(n)ho=Math.round(100*(1-sum/(3*n)))}
+ const hyper=h[1]?Math.round(100*h[0]/h[1]):0,hypo=p[1]?Math.round(100*p[0]/p[1]):0;
+ const prio=axes.filter(a=>a.score!=null&&a.score<75).sort((x,y)=>x.score-y.score).slice(0,2);
+ return{axes,sym,ress,vital,hyper,hypo,prof:profile(hyper,hypo),daily,weekly,ho,prio,answered:axes.reduce((n,a)=>n+a.answered,0)};
+}
+function getBadges(r,prev,first,i){
+ const b=[];
+ if(i===0)b.push(['🚩','Point de départ posé','Votre référence pour mesurer chaque progrès']);
+ if(prev){
+  const d=r.vital-prev.vital;
+  if(d>=3)b.push(['⚡','Recharge en cours',`${sgn(d)} points depuis la dernière séance`]);
+  if(level(r.vital)>level(prev.vital))b.push(['🏅','Nouveau niveau !',`Vous passez au niveau « ${LEVELS[level(r.vital)][1]} »`]);
+  if(prev.daily.length&&!r.daily.length)b.push(['🌤️','Plus aucun symptôme quotidien','Rien ne revient « presque tous les jours »']);
+  else if(r.daily.length<prev.daily.length)b.push(['📉','Moins de symptômes quotidiens',`${prev.daily.length} → ${r.daily.length}`]);
+  r.axes.forEach((a,j)=>{const pa=prev.axes[j];if(a.score!=null&&pa.score!=null&&a.score-pa.score>=10)b.push([AXES[j].ic,`${a.n} en progrès`,`${sgn(a.score-pa.score)} points`])});
+  if(r.prof.t!==prev.prof.t&&r.prof.t==='Zone de régulation')b.push(['🧘','Zone de régulation atteinte','Le système nerveux retrouve sa souplesse']);
+  if(r.ress!=null&&prev.ress!=null&&r.ress-prev.ress>=1)b.push(['😊','Ressenti en hausse',`${fr(prev.ress)} → ${fr(r.ress)} /10`]);
+ }
+ if(first&&i>1&&r.vital-first.vital>=10)b.push(['🚀','Grand bond',`${sgn(r.vital-first.vital)} points depuis la 1ère visite`]);
+ if(r.vital>=90)b.push(['🌟','Batterie pleine','Pleine forme !']);
+ return b;
+}
+
+/* ---------- VISUELS (SVG autonomes, réutilisés pour l'image PNG) ---------- */
+function batterySVG(v,ref){
+ const li=level(v),col=LEVELS[li][2],y0=52,H=258,h=H*Math.max(0,Math.min(100,v))/100;
+ let g=`<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f8f4f9"/><line x1="0" y1="0" x2="0" y2="10" stroke="#e8e0eb" stroke-width="4"/></pattern></defs>
+ <rect x="100" y="10" width="60" height="28" rx="9" fill="#cdc4d2"/>
+ <rect x="56" y="32" width="148" height="298" rx="30" fill="#ffffff" stroke="#b7adbf" stroke-width="8"/>
+ <rect x="72" y="${y0}" width="116" height="${H}" rx="17" fill="url(#hatch)"/>
+ <g class="bfill"><rect x="72" y="${(y0+H-h).toFixed(1)}" width="116" height="${h.toFixed(1)}" rx="17" fill="${col}"/>
+ <rect x="84" y="${(y0+H-h+8).toFixed(1)}" width="14" height="${Math.max(0,h-16).toFixed(1)}" rx="7" fill="#ffffff" fill-opacity=".3"/></g>`;
+ for(let k=1;k<5;k++){const y=y0+H*k/5;g+=`<line x1="72" y1="${y}" x2="188" y2="${y}" stroke="#ffffff" stroke-width="3"/>`}
+ if(H-h>64)g+=`<text x="130" y="${y0+30}" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#9b90a3">+${100-v} à gagner</text>`;
+ if(ref!=null){const yr=(y0+H-H*ref/100).toFixed(1);g+=`<line x1="46" y1="${yr}" x2="214" y2="${yr}" stroke="#c27c98" stroke-width="3" stroke-dasharray="7 5"/><text x="218" y="${+yr-3}" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#c27c98">1ère</text><text x="218" y="${+yr+13}" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#c27c98">visite</text>`}
+ g+=`<path d="M138 ${y0+H/2-62} l-24 36 h17 l-9 30 l28 -40 h-17 z" fill="#2f3a36" fill-opacity=".85" stroke="#ffffff" stroke-width="3" paint-order="stroke"/>
+ <text x="130" y="${y0+H/2+44}" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="800" fill="#2f3a36" stroke="#ffffff" stroke-width="7" paint-order="stroke">${v}%</text>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 340" class="bat" role="img" aria-label="Batterie vitalité chargée à ${v} %">${g}</svg>`;
+}
+function radarSVG(cv,pv,fv){
+ const W=500,H=450,cx=250,cy=228,R=135,N=6;
+ const P=(i,v)=>{const a=-Math.PI/2+i*Math.PI/3,r=R*Math.max(0,v??0)/100;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ const poly=vals=>vals.map((v,i)=>P(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
+ let g='';
+ [100,75,50,25].forEach((lv,j)=>{g+=`<polygon points="${poly(Array(N).fill(lv))}" fill="${j%2?'#ffffff':'#f5f0f6'}" stroke="#e0d8e4" stroke-width="1.2"/>`});
+ for(let i=0;i<N;i++){const[x,y]=P(i,100);g+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e0d8e4" stroke-width="1.2"/>`}
+ [50,100].forEach(lv=>{g+=`<text x="${cx+5}" y="${cy-R*lv/100+13}" font-family="Arial,sans-serif" font-size="10" fill="#a79eab">${lv}</text>`});
+ if(fv)g+=`<polygon points="${poly(fv)}" fill="none" stroke="#c27c98" stroke-width="2.5" stroke-dasharray="8 5" stroke-linejoin="round"/>`;
+ if(pv)g+=`<polygon points="${poly(pv)}" fill="none" stroke="#8f9995" stroke-width="2.2" stroke-dasharray="2 5" stroke-linecap="round" stroke-linejoin="round"/>`;
+ g+=`<polygon points="${poly(cv)}" fill="#7fbfa4" fill-opacity=".45" stroke="#3d524b" stroke-width="3" stroke-linejoin="round"/>`;
+ cv.forEach((v,i)=>{const[x,y]=P(i,v);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" fill="${stCol(v)}" stroke="#ffffff" stroke-width="2.5"/>`});
+ AXES.forEach((a,i)=>{const ang=-Math.PI/2+i*Math.PI/3,c=Math.cos(ang),sn=Math.sin(ang);
+  const lx=cx+(R+26)*c,ly=cy+(R+26)*sn,anc=Math.abs(c)<.2?'middle':c>0?'start':'end',dy=sn<-.9?-16:sn>.9?14:-4;
+  g+=`<text x="${lx.toFixed(1)}" y="${(ly+dy).toFixed(1)}" text-anchor="${anc}" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#3d524b">${esc(a.s)}</text>
+  <text x="${lx.toFixed(1)}" y="${(ly+dy+20).toFixed(1)}" text-anchor="${anc}" font-family="Arial,sans-serif" font-size="18" font-weight="800" fill="${stCol(cv[i])}">${cv[i]??'–'}/100</text>`});
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="radar" role="img" aria-label="Hexagone de l’équilibre">${g}</svg>`;
+}
+function evoSVG(hist){
+ const W=660,H=260,l=42,r=24,t=28,b=44,n=hist.length;
+ const X=i=>n===1?(l+W-r)/2:l+i*(W-l-r)/(n-1),Y=v=>t+(H-t-b)*(1-v/100);
+ let g='';
+ [0,25,50,75,100].forEach(v=>{g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ece6ee"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="#8b8390" font-family="Arial">${v}</text>`});
+ const line=(vals,col,dash)=>{const pts=vals.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);if(pts.length>1)g+=`<polyline points="${pts.map(p=>p.map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="7 5"':''} stroke-linejoin="round"/>`;
+  pts.forEach(p=>{g+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="${col}" stroke="#fff" stroke-width="2"/>`})};
+ line(hist.map(x=>x.r.ress==null?null:x.r.ress*10),'#6f8fbf',true);
+ line(hist.map(x=>x.r.vital),'#3d524b',false);
+ hist.forEach((x,i)=>{g+=`<text x="${X(i).toFixed(1)}" y="${(Y(x.r.vital)-11).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#3d524b" font-family="Arial" stroke="#fff" stroke-width="4" paint-order="stroke">${x.r.vital}</text>
+  <text x="${X(i).toFixed(1)}" y="${H-24}" text-anchor="middle" font-size="12" fill="#6b7772" font-family="Arial">${i===0?'1ère':'S'+i}</text><text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#9a929e" font-family="Arial">${fmt(x.d).slice(0,5)}</text>`});
+ return `<svg viewBox="0 0 ${W} ${H}" class="evo" role="img" aria-label="Évolution du score vitalité">${g}</svg>`;
+}
+const meter=(lab,v,col,ref)=>`<div class="m"><span>${lab}</span><div class="t"><i style="width:${v}%;background:${col}"></i>${ref!=null?`<u style="left:${ref}%"></u>`:''}</div><b>${v}%</b></div>`;
+
+/* ---------- RÉSUMÉ TEXTE (copiable dans la fiche patient) ---------- */
+function summaryText(p,ss,i){
+ const s=ss[i],r=compute(s),first=i>0?compute(ss[0]):null,prev=i>0?compute(ss[i-1]):null,L=[];
+ L.push('BILAN CHIROPRATIQUE – SYSTÈME NERVEUX');
+ L.push(`Patient : ${p.prenom} ${p.nom.toUpperCase()}${p.naissance?' (né(e) le '+fmt(p.naissance)+')':''}`);
+ L.push(`Séance : ${typeLabel(i)} – ${fmt(s.date)}`);
+ L.push('');
+ L.push(`SCORE VITALITÉ : ${r.vital}/100 – niveau ${level(r.vital)+1}/6 « ${LEVELS[level(r.vital)][1]} » – marge de progression : ${100-r.vital} pts`);
+ L.push(`• Équilibre des symptômes : ${r.sym}/100${r.ress!=null?' · Ressenti patient : '+fr(r.ress)+'/10':''}`);
+ L.push(`• Profil du système nerveux : ${r.prof.t} – accélérateur ${r.hyper} % · frein ${r.hypo} %`);
+ L.push(`• Équilibre par axe (/100) : ${r.axes.map(a=>`${a.n} ${a.score??'–'}`).join(' · ')}`);
+ L.push(`• Axes prioritaires : ${r.prio.length?r.prio.map(a=>`${a.n} (${a.score})`).join(', '):'aucun axe en surcharge'}`);
+ if(r.daily.length)L.push(`• Symptômes presque quotidiens : ${r.daily.join(', ')}`);
+ if(r.weekly.length)L.push(`• Symptômes hebdomadaires : ${r.weekly.join(', ')}`);
+ if(r.ress!=null)L.push(`• Ressentis (/10) : ${RESS.filter(([k])=>s.ress[k]!=null).map(([k,,,,sh])=>`${sh} ${s.ress[k]}`).join(' · ')}`);
+ if(r.ho!=null)L.push(`• Cycle hormonal : ${r.ho}/100 (${stTxt(r.ho).toLowerCase()})`);
+ if(first){
+  L.push('');L.push('ÉVOLUTION');
+  L.push(`• Depuis la 1ère visite (${fmt(ss[0].date)}) : vitalité ${first.vital} → ${r.vital} (${sgn(r.vital-first.vital)} pts)`);
+  if(i>1)L.push(`• Depuis la séance précédente (${fmt(ss[i-1].date)}) : ${prev.vital} → ${r.vital} (${sgn(r.vital-prev.vital)} pts)`);
+  const up=[],dn=[];r.axes.forEach((a,j)=>{const f=first.axes[j].score;if(a.score==null||f==null)return;const d=a.score-f;if(d>=5)up.push(`${a.n} ${sgn(d)}`);if(d<=-5)dn.push(`${a.n} ${d}`)});
+  L.push(`• Axes en progrès : ${up.length?up.join(', '):'stables'}`);
+  if(dn.length)L.push(`• Axes à surveiller : ${dn.join(', ')}`);
+  L.push(`• Profil nerveux : ${first.prof.t} → ${r.prof.t}`);
+ }
+ if(s.notes){L.push('');L.push('Notes : '+s.notes)}
+ return L.join('\n');
+}
+
+/* ---------- AFFICHAGE DES RÉSULTATS ---------- */
+function renderResults(pid,sid){
+ const p=DB.patients[pid];if(!p)return;const ss=sorted(p),i=ss.findIndex(x=>x.id===sid);if(i<0)return;
+ const s=ss[i],r=compute(s),first=i>0?compute(ss[0]):null,prev=i>0?compute(ss[i-1]):null;
+ const li=level(r.vital),Lv=LEVELS[li],nx=LEVELS[li+1],lvPct=nx?Math.round(100*(r.vital-Lv[0])/(nx[0]-Lv[0])):100;
+ const hist=ss.slice(0,i+1).map(x=>({d:x.date,r:compute(x)}));
+ const badges=getBadges(r,prev,first,i);
+ const cv=r.axes.map(a=>a.score),fv=first?first.axes.map(a=>a.score):null,pv=i>1?prev.axes.map(a=>a.score):null;
+ const kpi3=first?`<div class="kpi"><b style="color:${r.vital>=first.vital?'var(--ok)':'var(--bad)'}">${sgn(r.vital-first.vital)} pts</b><span>depuis la 1ère visite</span></div>`:`<div class="kpi"><b>${r.answered}/${TOTALQ}</b><span>réponses analysées</span></div>`;
+ const axRows=r.axes.map((a,j)=>{const f=first?first.axes[j].score:null,pr=i>1?prev.axes[j].score:null;
+  return `<tr><td><span class="dot" style="background:${stCol(a.score)}"></span>${AXES[j].ic} ${a.n}</td>${first?`<td>${f??'–'}</td>${i>1?`<td>${pr??'–'}</td>`:''}`:''}<td><b>${a.score??'–'}</b></td><td>${first?dH(a.score!=null&&f!=null?a.score-f:null):stTxt(a.score)}</td></tr>`}).join('');
+ const ressRows=RESS.map(([k,t])=>{const v=s.ress?s.ress[k]:null;if(v==null)return '';const f=i>0&&ss[0].ress?ss[0].ress[k]:null;
+  return `<div class="m"><span>${t}</span><div class="t"><i style="width:${v*10}%;background:${v>=7?'#4fa36f':v>=4?'#e0a347':'#d06464'}"></i></div><b>${v}/10${f!=null&&f!==v?` <small class="d ${v>f?'up':'dn'}">${sgn(v-f)}</small>`:''}</b></div>`}).join('');
+ $('res').innerHTML=`
+ <div class="sec-title"><span>4</span><h2>Résultats de ${esc(p.prenom)} ${esc(p.nom)}</h2></div>
+ <p class="note" style="margin-top:-6px">${typeLabel(i)} · ${fmt(s.date)}</p>
+ <div class="card"><div class="hero">
+  <div>${batterySVG(r.vital,first?first.vital:null)}</div>
+  <div>
+   <div class="note">Score vitalité</div>
+   <div class="big">${r.vital}<small>/100</small></div>
+   <div class="lvl" style="color:${Lv[2]}">Niveau ${li+1}/6 · ${Lv[1]}</div>
+   <div class="xp" aria-hidden="true"><i style="width:${lvPct}%;background:${Lv[2]}"></i></div>
+   <div class="note">${nx?`Prochain palier : <b>${nx[1]}</b> à ${nx[0]} points. Encore <b>${nx[0]-r.vital} point${nx[0]-r.vital>1?'s':''}</b> !`:'Niveau maximal atteint, bravo !'}</div>
+   <div class="kpis">
+    <div class="kpi"><b>${r.sym}/100</b><span>Équilibre des symptômes</span></div>
+    <div class="kpi"><b>${r.ress==null?'–':fr(r.ress)+'/10'}</b><span>Ressenti du patient</span></div>
+    ${kpi3}
+   </div>
+   <div class="margin">Marge de progression : <b>+${100-r.vital} points</b> à regagner pour une batterie pleine.</div>
+  </div>
+ </div></div>
+ ${badges.length?`<div class="card"><h2>Badges de cette séance</h2><div class="badges">${badges.map(b=>`<div class="badge"><em aria-hidden="true">${b[0]}</em><div><b>${esc(b[1])}</b><span>${esc(b[2])}</span></div></div>`).join('')}</div></div>`
+  :`<div class="card"><h2>Badges de cette séance</h2><p class="note">Pas de nouveau badge cette fois. Les plateaux font partie du processus : le système nerveux intègre souvent les changements avant de les montrer.</p></div>`}
+ <div class="card"><h2>L’hexagone de l’équilibre</h2><p class="note">Chaque pointe mesure l’équilibre d’un domaine sur 100. Objectif du jeu : remplir l’hexagone jusqu’au bord.</p>
+  ${radarSVG(cv,pv,fv)}
+  <div class="legend"><span><i style="border-color:#3d524b"></i>Aujourd’hui</span>${pv?'<span><i style="border-color:#8f9995;border-top-style:dotted"></i>Séance précédente</span>':''}${fv?'<span><i style="border-color:#c27c98;border-top-style:dashed"></i>1ère visite</span>':''}</div>
+ </div>
+ <div class="cols">
+  <div class="card"><h2>Profil du système nerveux</h2>
+   <div class="prof" style="background:${r.prof.c}"><h3>${r.prof.t}</h3><p>${r.prof.d}</p></div>
+   ${meter('Accélérateur (alerte)',r.hyper,'#cf6f47',30)}${meter('Frein (repli)',r.hypo,'#5f80b3',30)}
+   <p class="note">Trait blanc : seuil de 30 %. En dessous des deux seuils, le système nerveux est dans sa zone de régulation.${first?` À la 1ère visite : accélérateur ${first.hyper} %, frein ${first.hypo} %.`:''}</p>
+  </div>
+  <div class="card"><h2>Ressentis du patient</h2>
+   ${r.ress==null?'<p class="note">Aucun ressenti noté pour cette séance.</p>':`<div class="big" style="font-size:52px">${fr(r.ress)}<small>/10</small></div>${ressRows}`}
+  </div>
+ </div>
+ <div class="cols">
+  <div class="card"><h2>Détail par axe</h2><div class="scroll"><table>
+   <thead><tr><th>Axe</th>${first?`<th>1ère</th>${i>1?'<th>Préc.</th>':''}`:''}<th>${first?'Auj.':'Score'}</th><th>${first?'Évol.':'État'}</th></tr></thead><tbody>${axRows}</tbody></table></div>
+   ${r.ho!=null?`<p class="note">🌸 Cycle hormonal (module à part) : <b>${r.ho}/100</b> · ${stTxt(r.ho)}</p>`:''}
+  </div>
+  <div class="card"><h2>Points prioritaires</h2>
+   <p class="note">Axes à travailler en premier</p>
+   <div class="tags">${r.prio.length?r.prio.map(a=>`<span class="tag t3">${a.n} · ${a.score}/100</span>`).join(''):'<span class="tag" style="background:#dcefe2">Aucun axe en surcharge</span>'}</div>
+   <p class="note">Presque tous les jours</p><div class="tags">${r.daily.length?r.daily.map(t=>`<span class="tag t3">${t}</span>`).join(''):'<span class="note">aucun</span>'}</div>
+   <p class="note">1 à 3 fois par semaine</p><div class="tags">${r.weekly.length?r.weekly.map(t=>`<span class="tag t2">${t}</span>`).join(''):'<span class="note">aucun</span>'}</div>
+  </div>
+ </div>
+ ${hist.length>1?`<div class="card"><h2>Évolution séance après séance</h2>${evoSVG(hist)}<div class="legend"><span><i style="border-color:#3d524b"></i>Score vitalité</span><span><i style="border-color:#6f8fbf;border-top-style:dashed"></i>Ressenti (×10)</span></div></div>`:''}
+ <div class="card no-print"><h2>Résumé pour la fiche patient</h2>
+  <textarea id="sum" readonly aria-label="Résumé du bilan">${esc(summaryText(p,ss,i))}</textarea>
+  <div class="row" style="margin-top:10px">
+   <button class="btn" id="bCopy">Copier le résumé</button>
+   <button class="btn ghost" id="bPrint">Imprimer / PDF</button>
+   <button class="btn ghost" id="bPng">Télécharger l’image (.png)</button>
+   <button class="btn ghost" id="bTxt">Télécharger le résumé (.txt)</button>
+  </div>
+  <div class="msg" id="sumMsg" role="status"></div>
+ </div>`;
+ $('res').className='on';
+ const base=`bilan_${slug(p.nom)}_${slug(p.prenom)}_${s.date}`;
+ $('bCopy').onclick=async()=>{const ok=await copyTxt($('sum').value,$('sum'));$('sumMsg').textContent=ok?'Résumé copié : collez-le dans la fiche patient.':'Copie impossible : sélectionnez le texte et faites Ctrl+C.'};
+ $('bPrint').onclick=()=>window.print();
+ $('bTxt').onclick=()=>dl(base+'.txt',$('sum').value,'text/plain;charset=utf-8');
+ $('bPng').onclick=()=>exportPNG(p,s,i,r,first,prev,cv,fv,base);
+}
+
+/* ---------- EXPORTS ---------- */
+async function copyTxt(txt,ta){try{await navigator.clipboard.writeText(txt);return true}catch(e){try{ta.focus();ta.select();return document.execCommand('copy')}catch(e2){return false}}}
+function dl(name,content,type){const b=content instanceof Blob?content:new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+function exportPNG(p,s,i,r,first,prev,cv,fv,base){
+ const W=1080,H=1560,Lv=LEVELS[level(r.vital)],F='font-family="Arial,sans-serif"';
+ const place=(svg,x,y,w,h)=>svg.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${h}" `).replace(/ class="[^"]*"/g,'');
+ let g=`<defs><linearGradient id="hd" x1="0" x2="1"><stop offset="0" stop-color="#f3dfe7"/><stop offset="1" stop-color="#d9e8e3"/></linearGradient></defs>
+ <rect width="${W}" height="${H}" fill="#f7f4f6"/><rect width="${W}" height="200" fill="url(#hd)"/>
+ <text x="60" y="78" ${F} font-size="40" font-weight="700" fill="#3d524b">Bilan du système nerveux</text>
+ <text x="60" y="126" ${F} font-size="28" font-weight="700" fill="#2f3a36">${esc(p.prenom)} ${esc(p.nom.toUpperCase())}</text>
+ <text x="60" y="166" ${F} font-size="22" fill="#6b7772">${typeLabel(i)} · ${fmt(s.date)} · Sophie Curutchet – Chiropratique &amp; Hypnose</text>
+ <rect x="40" y="230" width="1000" height="430" rx="28" fill="#ffffff"/>
+ ${place(batterySVG(r.vital,first?first.vital:null),70,250,300,392)}
+ <text x="420" y="320" ${F} font-size="24" fill="#6b7772">Score vitalité</text>
+ <text x="420" y="430" ${F} font-size="120" font-weight="800" fill="#3d524b">${r.vital}<tspan font-size="44" fill="#6b7772">/100</tspan></text>
+ <text x="420" y="486" ${F} font-size="32" font-weight="800" fill="${Lv[2]}">Niveau ${level(r.vital)+1}/6 · ${Lv[1]}</text>
+ <rect x="420" y="510" width="560" height="54" rx="18" fill="#f3dfe7"/>
+ <text x="440" y="546" ${F} font-size="24" font-weight="700" fill="#3d524b">Marge de progression : +${100-r.vital} points</text>
+ <text x="420" y="610" ${F} font-size="20" fill="#6b7772">Symptômes ${r.sym}/100 · Ressenti ${r.ress==null?'–':fr(r.ress)+'/10'}${first?' · '+sgn(r.vital-first.vital)+' pts depuis la 1ère visite':''}</text>
+ <rect x="40" y="690" width="1000" height="610" rx="28" fill="#ffffff"/>
+ <text x="70" y="740" ${F} font-size="28" font-weight="700" fill="#3d524b">L’hexagone de l’équilibre</text>
+ ${place(radarSVG(cv,i>1?prev.axes.map(a=>a.score):null,fv),60,750,600,540)}`;
+ r.axes.forEach((a,j)=>{const y=800+j*66;g+=`<text x="690" y="${y}" ${F} font-size="21" font-weight="700" fill="#2f3a36">${esc(a.n)}</text><text x="1010" y="${y}" text-anchor="end" ${F} font-size="21" font-weight="800" fill="${stCol(a.score)}">${a.score??'–'}</text><rect x="690" y="${y+12}" width="320" height="14" rx="7" fill="#ebe6ec"/><rect x="690" y="${y+12}" width="${3.2*(a.score||0)}" height="14" rx="7" fill="${stCol(a.score)}"/>`});
+ g+=`<rect x="40" y="1330" width="1000" height="150" rx="28" fill="${r.prof.c}"/>
+ <text x="70" y="1386" ${F} font-size="30" font-weight="800" fill="#ffffff">${esc(r.prof.t)}</text>
+ <text x="70" y="1434" ${F} font-size="22" fill="#ffffff">Accélérateur (alerte) ${r.hyper} % · Frein (repli) ${r.hypo} %</text>
+ <text x="540" y="1530" text-anchor="middle" ${F} font-size="16" fill="#9a929e">Outil de suivi indicatif, ne remplace pas un diagnostic médical.</text>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g}</svg>`;
+ const img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+ img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);
+  c.toBlob(b=>{if(b){dl(base+'.png',b);$('sumMsg').textContent='Image téléchargée.'}else $('sumMsg').textContent='Export image impossible dans ce navigateur.'},'image/png')};
+ img.onerror=()=>{URL.revokeObjectURL(url);$('sumMsg').textContent='Export image impossible dans ce navigateur.'};
+ img.src=url;
+}
+function csv(p){
+ const ss=sorted(p),head=['Date','Séance','Score vitalité','Niveau','Équilibre symptômes','Ressenti /10',...AXES.map(a=>a.n),'Accélérateur %','Frein %','Profil nerveux','Cycle hormonal'];
+ const rows=ss.map((s,i)=>{const r=compute(s);return[fmt(s.date),typeLabel(i),r.vital,LEVELS[level(r.vital)][1],r.sym,r.ress==null?'':fr(r.ress),...r.axes.map(a=>a.score??''),r.hyper,r.hypo,r.prof.t,r.ho??'']});
+ return '﻿'+[head,...rows].map(x=>x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+}
+
+/* ---------- PATIENTS & HISTORIQUE ---------- */
+function renderSel(){const ps=Object.values(DB.patients).sort((a,b)=>(a.nom+' '+a.prenom).localeCompare(b.nom+' '+b.prenom,'fr'));
+ $('psel').innerHTML='<option value="">— Nouveau patient —</option>'+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.nom.toUpperCase())} ${esc(p.prenom)} · ${p.sessions.length} séance${p.sessions.length>1?'s':''}</option>`).join('');
+ $('psel').value=cur.pid&&DB.patients[cur.pid]?cur.pid:''}
+function updType(){const p=DB.patients[cur.pid];let n=p?p.sessions.length:0;if(p&&cur.sid){const k=sorted(p).findIndex(x=>x.id===cur.sid);if(k>=0)n=k}
+ $('stype').textContent=typeLabel(n)+(cur.sid?' (modification)':'')}
+function hideRes(){$('res').className='';$('res').innerHTML=''}
+function selectPatient(pid){cur={pid,sid:null};const p=DB.patients[pid];$('prenom').value=p?p.prenom:'';$('nom').value=p?p.nom:'';$('naiss').value=p?p.naissance||'':'';fillForm(null);updType();renderHist();hideRes()}
+function renderHist(){const p=DB.patients[cur.pid],el=$('hist');
+ if(!p){el.innerHTML='<p class="note">Choisissez un patient dans la liste « Fiche patient » (étape 1) pour voir ses séances et sa progression.</p>';return}
+ const ss=sorted(p);
+ el.innerHTML=`<p style="margin-top:0"><b>${esc(p.prenom)} ${esc(p.nom.toUpperCase())}</b> · ${ss.length} séance${ss.length>1?'s':''}</p><div class="hist">${ss.map((s,i)=>{const r=compute(s);
+  return `<div class="hi"><div><b>${typeLabel(i)}</b> · ${fmt(s.date)}<br><span class="note">Vitalité ${r.vital}/100 · ${LEVELS[level(r.vital)][1]}${i>0?' · '+sgn(r.vital-compute(ss[0]).vital)+' pts':''}</span></div><div class="row"><button class="btn ghost" data-a="view" data-s="${esc(s.id)}">Voir</button><button class="btn ghost" data-a="edit" data-s="${esc(s.id)}">Modifier</button><button class="btn danger" data-a="del" data-s="${esc(s.id)}" aria-label="Supprimer la séance">Suppr.</button></div></div>`}).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn" data-a="new">+ Nouvelle séance de suivi</button><button class="btn ghost" data-a="json">Exporter la fiche (.json)</button><button class="btn ghost" data-a="csv">Historique tableur (.csv)</button><button class="btn danger" data-a="delp">Supprimer le patient</button></div>`}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=DB.patients[cur.pid];if(!p)return;const a=b.dataset.a,sid=b.dataset.s;
+ if(a==='view'){renderResults(p.id,sid);$('res').scrollIntoView()}
+ else if(a==='edit'){cur.sid=sid;fillForm(p.sessions.find(x=>x.id===sid));updType();hideRes();$('s-quest').scrollIntoView()}
+ else if(a==='del'){if(!confirm('Supprimer définitivement cette séance ?'))return;p.sessions=p.sessions.filter(x=>x.id!==sid);if(cur.sid===sid){cur.sid=null;fillForm(null)}save();renderSel();renderHist();updType();hideRes()}
+ else if(a==='new'){cur.sid=null;fillForm(null);updType();hideRes();$('s-quest').scrollIntoView()}
+ else if(a==='json')dl(`fiche_${slug(p.nom)}_${slug(p.prenom)}.json`,JSON.stringify({app:KEY,patients:{[p.id]:p}},null,1),'application/json');
+ else if(a==='csv')dl(`historique_${slug(p.nom)}_${slug(p.prenom)}.csv`,csv(p),'text/csv;charset=utf-8');
+ else if(a==='delp'){if(!confirm(`Supprimer la fiche de ${p.prenom} ${p.nom} et toutes ses séances ?`))return;delete DB.patients[p.id];save();selectPatient(null);renderSel()}
+});
+$('psel').addEventListener('change',()=>selectPatient($('psel').value||null));
+$('bkAll').onclick=()=>dl(`sauvegarde_bilans_${today()}.json`,JSON.stringify({app:KEY,patients:DB.patients},null,1),'application/json');
+$('imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||typeof d.patients!=='object')throw 0;let np=0,ns=0;
+  Object.values(d.patients).forEach(p=>{if(!p||!p.id||!Array.isArray(p.sessions))return;const ex=DB.patients[p.id];if(!ex){DB.patients[p.id]=p;np++;ns+=p.sessions.length}else p.sessions.forEach(s=>{if(!ex.sessions.some(x=>x.id===s.id)){ex.sessions.push(s);ns++}})});
+  save();renderSel();renderHist();$('bkmsg').textContent=`Import terminé : ${np} patient(s) et ${ns} séance(s) ajoutés.`}catch(err){$('bkmsg').textContent='Fichier non reconnu : choisissez une sauvegarde .json de cet outil.'}e.target.value=''};rd.readAsText(f)});
+
+/* ---------- CALCUL + ENREGISTREMENT ---------- */
+$('go').addEventListener('click',()=>{
+ const prenom=$('prenom').value.trim(),nom=$('nom').value.trim(),m=$('gomsg');
+ if(!prenom||!nom){m.textContent='Indiquez d’abord le prénom et le nom du patient (étape 1).';$('s-patient').scrollIntoView();return}
+ const f=readForm(),nAns=AXES.flatMap(a=>a.q).filter(([id])=>f.ans[id]!=null).length;
+ if(nAns<6){m.textContent='Répondez à davantage de questions pour obtenir une analyse fiable.';return}
+ let p=DB.patients[cur.pid];
+ if(!p){p=Object.values(DB.patients).find(x=>x.nom.toLowerCase()===nom.toLowerCase()&&x.prenom.toLowerCase()===prenom.toLowerCase());
+  if(!p){p={id:uid(),prenom,nom,naissance:'',created:new Date().toISOString(),sessions:[]};DB.patients[p.id]=p}cur.pid=p.id}
+ p.prenom=prenom;p.nom=nom;p.naissance=$('naiss').value;
+ let s=p.sessions.find(x=>x.id===cur.sid);
+ if(!s){s={id:uid(),created:new Date().toISOString()};p.sessions.push(s);cur.sid=s.id}
+ Object.assign(s,f,{date:$('dseance').value||today(),notes:$('notes').value.trim()});
+ const ok=save();renderSel();updType();renderHist();renderResults(p.id,s.id);
+ m.textContent=(nAns<TOTALQ?`${TOTALQ-nAns} question(s) sans réponse, non comptée(s). `:'')+(ok?'Séance enregistrée dans la fiche patient.':'Résultats calculés, mais non enregistrés : exportez la fiche.');
+ $('res').scrollIntoView();
 });
 
-// ------------------- Calcul -------------------
-function calculateCategoryResult(cat, selectedValues, questions){
-    let minorFreq=[], minorMonthly=[], significantFreq=[], significantMonthly=[], triggers=[];
-    if(["Hydratation 💧","Activité physique 🏃","Tabac 🚬","Alcool 🍷","Café / Thé ☕"].includes(cat)){
-        let value=Math.max(...selectedValues);
-        let color="green";
-        if(cat=="Hydratation 💧"){ color=value<=1?"red":value==2?"orange":"green"; }
-        if(cat=="Activité physique 🏃"){ color=value<=1?"red":value==2?"orange":"green"; }
-        if(cat=="Tabac 🚬"){ color=value==0?"red":value==1?"orange":"green"; }
-        if(cat=="Alcool 🍷"){ color=value==0?"red":value==1?"orange":"green"; }
-        if(cat=="Café / Thé ☕"){ color=value==0?"red":value==1?"orange":"green"; }
-        triggers=[questions[value]];
-        return {color,triggers};
-    } else {
-        questions.forEach((q,i)=>{
-            const val=selectedValues[i];
-            const isSignificant=significantSymptoms[cat]?.includes(q);
-            if(isSignificant){
-                if(val===1) significantMonthly.push(q);
-                if(val===2){ significantFreq.push(q); triggers.push(q); }
-            } else {
-                if(val===1) minorMonthly.push(q);
-                if(val===2){ minorFreq.push(q); triggers.push(q); }
-            }
-        });
-
-        let color="green";
-
-        switch(cat){
-            case "Mental 🧠":
-                if(minorFreq.length>=2 || significantFreq.length>=1) color="red";
-                else if(minorFreq.length>=1 || significantMonthly.length>=1) color="orange";
-                break;
-            case "Système Nerveux ⚡":
-                if(significantFreq.length>=1 || significantMonthly.length>=2) color="red";
-                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
-                break;
-            case "Digestif 🍃":
-                if(significantFreq.length>=1) color="red";
-                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
-                break;
-            case "Hormonal 🌸":
-                if(minorFreq.length>=1 && minorMonthly.length>=2) color="orange";
-                else if(minorFreq.length>=1) color="red";
-                break;
-            case "Sommeil 😴":
-                if(significantFreq.length>=1) color="red";
-                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
-                break;
-            case "Émotionnel 💗":
-                if(significantFreq.length>=1) color="red";
-                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
-                break;
-            case "Physique 💪":
-                if(significantFreq.length>=1 || significantMonthly.length>=2) color="red";
-                else if(significantMonthly.length>=1 || minorFreq.length>=1) color="orange";
-                break;
-        }
-        return {color,triggers};
-    }
-}
-
-function calculateResults(){
-    const prenom=document.getElementById("prenom").value.trim();
-    const nom=document.getElementById("nom").value.trim();
-    const results=document.getElementById("results");
-    results.innerHTML=`<h2>Résultats pour ${prenom} ${nom}</h2>`;
-
-    let categoryIndex=0;
-    Object.entries(categories).forEach(([cat,questions])=>{
-        const selectedValues=questions.map((q,i)=>{
-            const sel=document.querySelector(`input[name="${categoryIndex}_${i}"]:checked`);
-            return sel?Number(sel.value):0;
-        });
-        const {color,triggers}=calculateCategoryResult(cat, selectedValues, questions);
-        const labels = {green:"État satisfaisant",orange:"Modéré",red:"Attention"};
-        results.innerHTML+=`
-            <div class="scoreBox ${color}">
-                ${cat} : ${labels[color]}<br>
-                <small>${triggers.length>0 ? "Déclencheurs: "+triggers.join(", ") : ""}</small>
-            </div>`;
-        categoryIndex++;
-    });
+renderSel();fillForm(null);renderHist();updProg();
 }
 </script>
-
 </body>
 </html>
